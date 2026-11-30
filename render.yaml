@@ -1,0 +1,42 @@
+databases:
+  - name: billingg-db
+    databaseName: billingg
+    user: billingg_user
+    plan: free # Note: Render Free Postgres expires after 30 days; upgrade to basic-256mb (~$6/mo) for long-term persistence.
+
+services:
+  - type: web
+    name: billingg-api
+    runtime: python
+    plan: free # Free tier spins down after 15m inactivity; upgrade to starter (~$7/mo) for always-on.
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && alembic upgrade head
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_NAME
+        value: Billingg API
+      - key: APP_ENV
+        value: production
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL
+        fromDatabase:
+          name: billingg-db
+          property: connectionString
+      - key: CORS_ORIGINS
+        sync: false # Set to your deployed Render Static Site URL, e.g. https://billingg-web.onrender.com
+
+  - type: web
+    name: billingg-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false # Set to your deployed Render Web Service API URL, e.g. https://billingg-api.onrender.com/api
