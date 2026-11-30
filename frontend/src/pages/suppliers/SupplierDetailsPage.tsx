@@ -19,13 +19,26 @@ import {
   getSupplier,
   restoreSupplier,
 } from '../../services/supplierService';
+import { listPurchases } from '../../services/purchaseService';
 import type { Supplier } from '../../types/supplier';
+import type { PurchaseListItem } from '../../types/purchase';
+
+function formatCurrency(value: string | number): string {
+  const num = typeof value === 'number' ? value : Number(value);
+  if (Number.isNaN(num)) return '₹0.00';
+  return `₹${num.toLocaleString('en-IN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
 
 export function SupplierDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const supplierId = Number(id);
 
   const [supplier, setSupplier] = useState<Supplier | null>(null);
+  const [purchases, setPurchases] = useState<PurchaseListItem[]>([]);
+  const [purchasesTotal, setPurchasesTotal] = useState(0);
   const [loading, setLoading] = useState(Boolean(supplierId && !Number.isNaN(supplierId)));
   const [error, setError] = useState<string | null>(
     !supplierId || Number.isNaN(supplierId) ? 'Invalid supplier ID.' : null,
@@ -36,16 +49,25 @@ export function SupplierDetailsPage() {
   useEffect(() => {
     if (!supplierId || Number.isNaN(supplierId)) return;
     let active = true;
-    getSupplier(supplierId)
-      .then((data) => {
-        if (active) {
-          setSupplier(data);
+    Promise.allSettled([
+      getSupplier(supplierId),
+      listPurchases({ supplier_id: supplierId, page: 1, page_size: 20 }),
+    ])
+      .then(([supplierRes, purchasesRes]) => {
+        if (!active) return;
+        if (supplierRes.status === 'fulfilled') {
+          setSupplier(supplierRes.value);
           setError(null);
+        } else {
+          setError(
+            supplierRes.reason instanceof Error
+              ? supplierRes.reason.message
+              : 'Unable to load supplier.',
+          );
         }
-      })
-      .catch((err) => {
-        if (active) {
-          setError(err instanceof Error ? err.message : 'Unable to load supplier.');
+        if (purchasesRes.status === 'fulfilled') {
+          setPurchases(purchasesRes.value.items);
+          setPurchasesTotal(purchasesRes.value.total);
         }
       })
       .finally(() => {
@@ -207,25 +229,42 @@ export function SupplierDetailsPage() {
         <Card>
           <CardHeader
             title="Purchase Summary"
-            action={<Badge variant="neutral">Phase 9</Badge>}
+            action={<Badge variant="neutral">{purchasesTotal} orders</Badge>}
           />
           <CardBody className="space-y-3 text-sm">
             <div className="flex justify-between">
               <span className="text-slate-500">Total Purchases</span>
-              <span className="font-medium text-slate-400">Unavailable</span>
+              <span className="font-semibold text-slate-900 tabular-nums">
+                {purchasesTotal}
+              </span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-500">Purchase Value</span>
-              <span className="font-medium text-slate-400">Unavailable</span>
+              <span className="font-semibold text-slate-900 tabular-nums">
+                {formatCurrency(
+                  purchases.reduce(
+                    (sum, po) => sum + (Number(po.total_amount) || 0),
+                    0,
+                  ),
+                )}
+              </span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-500">Last Purchase</span>
-              <span className="font-medium text-slate-400">Unavailable</span>
+              <span className="font-medium text-slate-900">
+                {purchases[0]
+                  ? new Date(purchases[0].purchase_date).toLocaleDateString('en-IN')
+                  : 'No purchases yet'}
+              </span>
             </div>
-            <p className="border-t border-slate-100 pt-3 text-xs text-slate-500">
-              Purchase totals and history will populate automatically once Purchase Management is
-              implemented in Phase 9.
-            </p>
+            <div className="border-t border-slate-100 pt-3">
+              <Link
+                to={`/purchases/new?supplier_id=${supplier.id}`}
+                className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+              >
+                + Create new purchase order
+              </Link>
+            </div>
           </CardBody>
         </Card>
       </div>
@@ -233,14 +272,62 @@ export function SupplierDetailsPage() {
       <Card>
         <CardHeader
           title="Purchase History"
-          action={<Badge variant="neutral">Phase 9</Badge>}
+          action={
+            <Link
+              to="/purchases"
+              className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+            >
+              View all purchases
+            </Link>
+          }
         />
         <CardBody>
-          <EmptyState
-            icon={ClipboardList}
-            title="Purchase history unavailable"
-            description="Purchase orders and receiving records linked to this supplier will appear here in Phase 9."
-          />
+          {purchases.length === 0 ? (
+            <EmptyState
+              icon={ClipboardList}
+              title="No purchases yet"
+              description="Purchase orders and receiving records linked to this supplier will appear here."
+            />
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {purchases.map((po) => (
+                <div
+                  key={po.id}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm first:pt-0 last:pb-0"
+                >
+                  <div className="min-w-0">
+                    <Link
+                      to={`/purchases/${po.id}`}
+                      className="font-medium text-indigo-600 hover:text-indigo-700"
+                    >
+                      {po.purchase_number}
+                    </Link>
+                    <p className="text-xs text-slate-500">
+                      {new Date(po.purchase_date).toLocaleDateString('en-IN')} ·{' '}
+                      {po.distinct_items} item{po.distinct_items === 1 ? '' : 's'} (Qty{' '}
+                      {po.total_quantity})
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <Badge
+                      variant={
+                        po.status === 'received'
+                          ? 'success'
+                          : po.status === 'cancelled'
+                            ? 'danger'
+                            : 'warning'
+                      }
+                    >
+                      {po.status.replace(/_/g, ' ')}
+                    </Badge>
+                    <span className="font-semibold text-slate-900 tabular-nums">
+                      {formatCurrency(po.total_amount)}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </CardBody>
       </Card>
 

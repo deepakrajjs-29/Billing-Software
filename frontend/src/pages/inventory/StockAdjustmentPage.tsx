@@ -438,7 +438,7 @@ export function StockAdjustmentPage() {
       <Card>
         <CardHeader
           title="Recent Stock Adjustments"
-          description="Latest recorded stock adjustments (full movement history & filtering coming in Phase 7)"
+          description="Latest recorded stock adjustments. View full movement history under Stock Movement History."
         />
         <CardBody className="p-0">
           {recentAdjustments.length === 0 ? (

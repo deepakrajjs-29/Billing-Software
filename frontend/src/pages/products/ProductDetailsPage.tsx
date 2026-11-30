@@ -18,15 +18,39 @@ import { PageHeader } from '../../components/ui/PageHeader';
 import {
   archiveProduct,
   getProduct,
+  getProductTransactions,
   restoreProduct,
 } from '../../services/productService';
-import type { Product } from '../../types/product';
+import { listStockMovements } from '../../services/stockMovementService';
+import type { Product, ProductTransactionsResponse } from '../../types/product';
+import type { StockMovementItem } from '../../types/stockMovement';
+
+function formatCurrency(value: string | number): string {
+  const num = typeof value === 'number' ? value : Number(value);
+  if (Number.isNaN(num)) return '₹0.00';
+  return `₹${num.toLocaleString('en-IN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+function formatMovementLabel(movementType: string): string {
+  return movementType
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
 
 export function ProductDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const productId = Number(id);
 
   const [product, setProduct] = useState<Product | null>(null);
+  const [movements, setMovements] = useState<StockMovementItem[]>([]);
+  const [movementsTotal, setMovementsTotal] = useState(0);
+  const [transactions, setTransactions] = useState<ProductTransactionsResponse>({
+    purchases: [],
+    invoices: [],
+  });
   const [loading, setLoading] = useState(Boolean(productId && !Number.isNaN(productId)));
   const [error, setError] = useState<string | null>(
     !productId || Number.isNaN(productId) ? 'Invalid product ID.' : null,
@@ -39,16 +63,30 @@ export function ProductDetailsPage() {
       return;
     }
     let active = true;
-    getProduct(productId)
-      .then((data) => {
-        if (active) {
-          setProduct(data);
+    Promise.allSettled([
+      getProduct(productId),
+      listStockMovements({ product_id: productId, page: 1, page_size: 10 }),
+      getProductTransactions(productId, 10),
+    ])
+      .then(([productRes, movementsRes, txRes]) => {
+        if (!active) return;
+        if (productRes.status === 'fulfilled') {
+          setProduct(productRes.value);
           setError(null);
+        } else {
+          setError(
+            productRes.reason instanceof Error
+              ? productRes.reason.message
+              : 'Unable to load product.',
+          );
         }
-      })
-      .catch((err) => {
-        if (active) {
-          setError(err instanceof Error ? err.message : 'Unable to load product.');
+
+        if (movementsRes.status === 'fulfilled') {
+          setMovements(movementsRes.value.items);
+          setMovementsTotal(movementsRes.value.total);
+        }
+        if (txRes.status === 'fulfilled') {
+          setTransactions(txRes.value);
         }
       })
       .finally(() => {
@@ -253,33 +291,178 @@ export function ProductDetailsPage() {
         </div>
       </div>
 
-      {/* Future Phase Placeholders */}
+      {/* Stock Movement History & Linked Transactions */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader
             title="Stock Movement History"
-            action={<Badge variant="neutral">Phase 6</Badge>}
+            action={
+              <div className="flex items-center gap-2">
+                <Badge variant="neutral">{movementsTotal} total</Badge>
+                <Link
+                  to="/stock-movements"
+                  className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                >
+                  View all
+                </Link>
+              </div>
+            }
           />
           <CardBody>
-            <EmptyState
-              icon={ArrowLeftRight}
-              title="Movement history unavailable"
-              description="Stock adjustments, purchase receipts, and sale deductions will appear here once Stock Movement History is implemented in Phase 6."
-            />
+            {movements.length === 0 ? (
+              <EmptyState
+                icon={ArrowLeftRight}
+                title="No stock movements yet"
+                description="Stock adjustments, purchase receipts, and sale deductions for this product will appear here."
+              />
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {movements.map((m) => {
+                  const delta = Number(m.quantity_delta);
+                  const isPositive = delta > 0;
+                  return (
+                    <div
+                      key={m.id}
+                      className="flex items-start justify-between gap-3 py-2.5 text-sm first:pt-0 last:pb-0"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-medium text-slate-900">
+                          {formatMovementLabel(m.movement_type)}
+                        </p>
+                        <p className="truncate text-xs text-slate-500">
+                          {m.reason || m.reference_type || 'Ledger entry'} ·{' '}
+                          {new Date(m.created_at).toLocaleDateString('en-IN')}
+                        </p>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <p
+                          className={`font-semibold tabular-nums ${
+                            isPositive ? 'text-emerald-600' : 'text-rose-600'
+                          }`}
+                        >
+                          {isPositive ? `+${delta}` : delta} {product.unit}
+                        </p>
+                        <p className="text-xs text-slate-400 tabular-nums">
+                          Bal: {m.resulting_quantity}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </CardBody>
         </Card>
 
         <Card>
           <CardHeader
             title="Linked Transactions"
-            action={<Badge variant="neutral">Phases 9–12</Badge>}
+            action={
+              <Badge variant="neutral">
+                {transactions.purchases.length + transactions.invoices.length} recent
+              </Badge>
+            }
           />
           <CardBody>
-            <EmptyState
-              icon={Receipt}
-              title="Transaction references unavailable"
-              description="Linked purchase orders and customer invoices for this product will appear here in Phases 9–12."
-            />
+            {transactions.purchases.length === 0 && transactions.invoices.length === 0 ? (
+              <EmptyState
+                icon={Receipt}
+                title="No linked transactions yet"
+                description="Purchase orders and customer invoices containing this product will appear here."
+              />
+            ) : (
+              <div className="space-y-4">
+                {transactions.invoices.length > 0 && (
+                  <div>
+                    <div className="mb-2 flex items-center justify-between">
+                      <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                        Recent Sales Invoices
+                      </p>
+                      <Link
+                        to="/invoices"
+                        className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                      >
+                        All invoices
+                      </Link>
+                    </div>
+                    <div className="divide-y divide-slate-100">
+                      {transactions.invoices.map((inv) => (
+                        <div
+                          key={`${inv.invoice_id}-${inv.created_at}`}
+                          className="flex items-center justify-between gap-3 py-2 text-sm"
+                        >
+                          <div className="min-w-0">
+                            <Link
+                              to={`/invoices/${inv.invoice_id}`}
+                              className="font-medium text-indigo-600 hover:text-indigo-700"
+                            >
+                              {inv.invoice_number}
+                            </Link>
+                            <p className="truncate text-xs text-slate-500">
+                              {inv.customer_name || 'Walk-in Customer'} · Qty {inv.quantity} ·{' '}
+                              {new Date(inv.created_at).toLocaleDateString('en-IN')}
+                            </p>
+                          </div>
+                          <div className="shrink-0 text-right">
+                            <p className="font-medium text-slate-900 tabular-nums">
+                              {formatCurrency(inv.line_total)}
+                            </p>
+                            <p className="text-xs text-slate-500 capitalize">
+                              {inv.payment_status.replace(/_/g, ' ')}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {transactions.purchases.length > 0 && (
+                  <div>
+                    <div className="mb-2 flex items-center justify-between">
+                      <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                        Recent Purchase Orders
+                      </p>
+                      <Link
+                        to="/purchases"
+                        className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                      >
+                        All purchases
+                      </Link>
+                    </div>
+                    <div className="divide-y divide-slate-100">
+                      {transactions.purchases.map((po) => (
+                        <div
+                          key={`${po.purchase_id}-${po.purchase_date}`}
+                          className="flex items-center justify-between gap-3 py-2 text-sm"
+                        >
+                          <div className="min-w-0">
+                            <Link
+                              to={`/purchases/${po.purchase_id}`}
+                              className="font-medium text-indigo-600 hover:text-indigo-700"
+                            >
+                              {po.purchase_number}
+                            </Link>
+                            <p className="truncate text-xs text-slate-500">
+                              {po.supplier_name} · Ordered {po.ordered_quantity} (Rec{' '}
+                              {po.received_quantity})
+                            </p>
+                          </div>
+                          <div className="shrink-0 text-right">
+                            <p className="font-medium text-slate-900 tabular-nums">
+                              {formatCurrency(po.line_total)}
+                            </p>
+                            <p className="text-xs text-slate-500 capitalize">
+                              {po.status.replace(/_/g, ' ')}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </CardBody>
         </Card>
       </div>

@@ -316,7 +316,7 @@ export function SuppliersListPage() {
                         {supplier.email ?? <span className="text-slate-400">—</span>}
                       </td>
                       <td className="px-4 py-3.5 text-xs text-slate-400">
-                        {supplier.total_purchases !== null ? supplier.total_purchases : 'Phase 9'}
+                        {supplier.total_purchases !== null ? supplier.total_purchases : '0'}
                       </td>
                       <td className="px-4 py-3.5">
                         {supplier.is_archived ? (

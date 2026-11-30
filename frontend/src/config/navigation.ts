@@ -26,7 +26,6 @@ export interface NavItem {
   description: string;
   icon: LucideIcon;
   section: string;
-  plannedPhase: string;
 }
 
 export interface NavSection {
@@ -47,7 +46,6 @@ export const NAV_SECTIONS: NavSection[] = [
         description: 'Operational summary, key metrics, and quick access to daily workflows.',
         icon: LayoutDashboard,
         section: 'Overview',
-        plannedPhase: 'Phase 3',
       },
     ],
   },
@@ -62,7 +60,6 @@ export const NAV_SECTIONS: NavSection[] = [
         description: 'Manage your product catalogue, SKUs, categories, units, and pricing.',
         icon: Package,
         section: 'Product & Inventory',
-        plannedPhase: 'Phase 4',
       },
       {
         id: 'inventory',
@@ -71,7 +68,6 @@ export const NAV_SECTIONS: NavSection[] = [
         description: 'Monitor centralized stock balances, thresholds, and stock health.',
         icon: Boxes,
         section: 'Product & Inventory',
-        plannedPhase: 'Phase 5',
       },
       {
         id: 'stock-adjustments',
@@ -80,7 +76,6 @@ export const NAV_SECTIONS: NavSection[] = [
         description: 'Record reason-backed stock corrections with full audit traceability.',
         icon: SlidersHorizontal,
         section: 'Product & Inventory',
-        plannedPhase: 'Phase 6',
       },
       {
         id: 'stock-movements',
@@ -89,7 +84,6 @@ export const NAV_SECTIONS: NavSection[] = [
         description: 'Inspect chronological stock inflows, outflows, and adjustment logs.',
         icon: ArrowLeftRight,
         section: 'Product & Inventory',
-        plannedPhase: 'Phase 6',
       },
     ],
   },
@@ -104,7 +98,6 @@ export const NAV_SECTIONS: NavSection[] = [
         description: 'Create purchase orders and confirm stock receiving into inventory.',
         icon: ClipboardList,
         section: 'Purchasing',
-        plannedPhase: 'Phase 8',
       },
       {
         id: 'suppliers',
@@ -113,7 +106,6 @@ export const NAV_SECTIONS: NavSection[] = [
         description: 'Maintain supplier profiles, contact details, and purchasing history.',
         icon: Truck,
         section: 'Purchasing',
-        plannedPhase: 'Phase 7',
       },
     ],
   },
@@ -128,7 +120,6 @@ export const NAV_SECTIONS: NavSection[] = [
         description: 'Create invoices, apply taxes and discounts, and complete customer sales.',
         icon: ShoppingCart,
         section: 'Sales',
-        plannedPhase: 'Phase 9',
       },
       {
         id: 'invoices',
@@ -137,7 +128,6 @@ export const NAV_SECTIONS: NavSection[] = [
         description: 'View completed invoices, payment statuses, and preserved sale snapshots.',
         icon: Receipt,
         section: 'Sales',
-        plannedPhase: 'Phase 10',
       },
       {
         id: 'sales-returns',
@@ -146,7 +136,6 @@ export const NAV_SECTIONS: NavSection[] = [
         description: 'Process returns, refunds, and restockable inventory reversals.',
         icon: RotateCcw,
         section: 'Sales',
-        plannedPhase: 'Phase 11',
       },
       {
         id: 'customers',
@@ -155,7 +144,6 @@ export const NAV_SECTIONS: NavSection[] = [
         description: 'Manage customer records, contact information, and purchase history.',
         icon: Users,
         section: 'Sales',
-        plannedPhase: 'Phase 12',
       },
     ],
   },
@@ -170,7 +158,6 @@ export const NAV_SECTIONS: NavSection[] = [
         description: 'Analyze revenue, invoice volume, and sales trends over time.',
         icon: BarChart3,
         section: 'Reports & Insights',
-        plannedPhase: 'Phase 13',
       },
       {
         id: 'inventory-reports',
@@ -179,7 +166,6 @@ export const NAV_SECTIONS: NavSection[] = [
         description: 'Review stock valuation, low-stock items, and inventory turnover.',
         icon: FileText,
         section: 'Reports & Insights',
-        plannedPhase: 'Phase 13',
       },
       {
         id: 'purchase-profit-reports',
@@ -188,7 +174,6 @@ export const NAV_SECTIONS: NavSection[] = [
         description: 'Compare purchasing spend, cost of goods, and gross margin.',
         icon: TrendingUp,
         section: 'Reports & Insights',
-        plannedPhase: 'Phase 13',
       },
       {
         id: 'insights',
@@ -197,7 +182,6 @@ export const NAV_SECTIONS: NavSection[] = [
         description: 'Explore actionable operational insights derived from recorded data.',
         icon: Lightbulb,
         section: 'Reports & Insights',
-        plannedPhase: 'Phase 14',
       },
     ],
   },
@@ -212,7 +196,6 @@ export const NAV_SECTIONS: NavSection[] = [
         description: 'Audit operational actions and employee-attributed workspace events.',
         icon: Activity,
         section: 'System',
-        plannedPhase: 'Phase 15',
       },
       {
         id: 'settings',
@@ -221,7 +204,6 @@ export const NAV_SECTIONS: NavSection[] = [
         description: 'Configure workspace preferences, tax defaults, and system options.',
         icon: Settings,
         section: 'System',
-        plannedPhase: 'Phase 16',
       },
     ],
   },

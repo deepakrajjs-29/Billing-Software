@@ -11,6 +11,7 @@ from app.schemas.product import (
     ProductSortBy,
     ProductStatusFilter,
     ProductStockFilter,
+    ProductTransactionsResponse,
     ProductUpdate,
     SortOrder,
 )
@@ -78,6 +79,16 @@ def get_product(
 ) -> ProductRead:
     """Fetch a single product's details."""
     return product_service.get_product_detail(db, product_id)
+
+
+@products_router.get("/{product_id}/transactions", response_model=ProductTransactionsResponse)
+def get_product_transactions(
+    product_id: int,
+    limit: int = Query(default=15, ge=1, le=50),
+    db: Session = Depends(get_db),
+) -> ProductTransactionsResponse:
+    """Fetch recent purchase orders and sales invoices linked to a product."""
+    return product_service.get_product_transactions(db, product_id, limit=limit)
 
 
 @products_router.patch("/{product_id}", response_model=ProductRead)

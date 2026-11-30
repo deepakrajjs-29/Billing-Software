@@ -104,12 +104,12 @@ def get_dashboard_summary(
             db_connected = False
 
     products_note = (
-        "Product & Inventory modules are not yet implemented (Phase 4–5)."
+        "Product & Inventory data is currently unavailable."
         if not has_products_table
         else None
     )
     sales_note = (
-        "Billing / POS & Invoice modules are not yet implemented (Phase 11–12)."
+        "Billing & Invoice data is currently unavailable."
         if not has_invoices_table
         else None
     )
@@ -370,7 +370,7 @@ def get_dashboard_summary(
             description="Open Billing / POS to create a customer invoice.",
             route="/billing",
             available=has_products_table and has_invoices_table,
-            planned_phase="Phase 11",
+            planned_phase="Ready",
         ),
         QuickActionItem(
             id="add-product",
@@ -378,7 +378,7 @@ def get_dashboard_summary(
             description="Add a new item to your product catalogue.",
             route="/products/new",
             available=has_products_table,
-            planned_phase="Phase 4",
+            planned_phase="Ready",
         ),
         QuickActionItem(
             id="create-purchase",
@@ -386,7 +386,7 @@ def get_dashboard_summary(
             description="Record a purchase order from a supplier.",
             route="/purchases/new",
             available=has_products_table and has_purchases_table,
-            planned_phase="Phase 9",
+            planned_phase="Ready",
         ),
         QuickActionItem(
             id="stock-adjustment",
@@ -394,7 +394,7 @@ def get_dashboard_summary(
             description="Adjust stock quantities with a documented reason.",
             route="/stock-adjustments",
             available=has_products_table and has_stock_movements_table,
-            planned_phase="Phase 6",
+            planned_phase="Ready",
         ),
     ]
 

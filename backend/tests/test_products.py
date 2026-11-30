@@ -146,3 +146,59 @@ def test_dashboard_reflects_products_and_zero_sales_when_no_invoices(client: Tes
     assert data["metrics"]["todays_sales"]["value"] == 0.0
     assert data["stock_overview"]["available"] is True
     assert data["stock_overview"]["out_of_stock_count"] == 1
+
+
+def test_product_transactions_endpoint(client: TestClient) -> None:
+    prod = client.post("/api/products", json=_sample_product_payload()).json()
+    pid = prod["id"]
+
+    empty_res = client.get(f"/api/products/{pid}/transactions")
+    assert empty_res.status_code == 200
+    assert empty_res.json() == {"product_id": pid, "purchases": [], "invoices": []}
+
+    sup = client.post(
+        "/api/suppliers",
+        json={"name": "Acme Supply", "phone": "9999999999"},
+    ).json()
+    po = client.post(
+        "/api/purchases",
+        json={
+            "supplier_id": sup["id"],
+            "purchase_date": "2026-11-01",
+            "items": [
+                {"product_id": pid, "ordered_quantity": "10", "unit_cost": "10.00"},
+            ],
+        },
+    ).json()
+    adj = client.post(
+        "/api/stock-adjustments",
+        json={
+            "product_id": pid,
+            "adjustment_type": "increase",
+            "quantity": "10",
+            "reason": "Opening stock",
+        },
+    )
+    assert adj.status_code == 201
+
+    inv = client.post(
+        "/api/billing/checkout",
+        json={
+            "items": [{"product_id": pid, "quantity": "2"}],
+            "payment_method": "cash",
+            "paid_amount": "30.00",
+        },
+    )
+    assert inv.status_code == 201
+
+    tx_res = client.get(f"/api/products/{pid}/transactions")
+    assert tx_res.status_code == 200
+    tx_data = tx_res.json()
+    assert len(tx_data["purchases"]) == 1
+    assert tx_data["purchases"][0]["purchase_id"] == po["id"]
+    assert float(tx_data["purchases"][0]["ordered_quantity"]) == 10.0
+    assert len(tx_data["invoices"]) == 1
+    assert float(tx_data["invoices"][0]["quantity"]) == 2.0
+
+    missing_res = client.get("/api/products/999999/transactions")
+    assert missing_res.status_code == 404

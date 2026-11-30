@@ -525,7 +525,7 @@ def get_business_insights(
         methodology_note=(
             f"Compares {cur_from.isoformat()}..{cur_to.isoformat()} against equal prior window "
             f"{prev_from.isoformat()}..{prev_to.isoformat()}. "
-            "Profitability highlights reuse Phase 16's indicative historical weighted-average "
+            "Profitability highlights use indicative historical weighted-average "
             "PurchaseReceiptItem cost (with Product.purchase_price fallback) and are not audited "
             "FIFO/LIFO accounting results."
         ),

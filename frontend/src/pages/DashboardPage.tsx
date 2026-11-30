@@ -47,16 +47,6 @@ const QUICK_ACTION_ICONS: Record<string, typeof Package> = {
   'stock-adjustment': SlidersHorizontal,
 };
 
-const QUICK_ACTION_PHASE_OVERRIDES: Record<string, string> = {
-  'new-sale': 'Phase 11',
-  'create-purchase': 'Phase 9',
-};
-
-function normalizePhaseNote(note: string | null): string | null {
-  if (!note) return null;
-  return note.replace('Phase 9–10', 'Phase 11–12');
-}
-
 function formatMetricValue(metric: DashboardMetric, currencyCode: string): string {
   if (!metric.available || metric.value === null) {
     return '—';
@@ -127,7 +117,7 @@ export function DashboardPage() {
 
   const workspaceSubtitle = data?.workspace.business_name
     ? 'Operational summary derived from live workspace records.'
-    : 'Workspace business name can be configured in Settings (Phase 18). Metrics below reflect live database availability.';
+    : 'Configure your business name and preferences in Settings. Metrics below reflect live workspace records.';
 
   const metricList: DashboardMetric[] = data
     ? [
@@ -252,8 +242,7 @@ export function DashboardPage() {
                           <span className="text-xs text-slate-500 truncate">
                             {metric.available
                               ? `Source: ${metric.source_module}`
-                              : normalizePhaseNote(metric.status_note) ??
-                                `Pending ${metric.source_module}`}
+                              : metric.status_note ?? `${metric.source_module} unavailable`}
                           </span>
                         </div>
                       </div>
@@ -277,8 +266,6 @@ export function DashboardPage() {
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {data.quick_actions.map((action) => {
                   const Icon = QUICK_ACTION_ICONS[action.id] ?? Package;
-                  const plannedPhase =
-                    QUICK_ACTION_PHASE_OVERRIDES[action.id] ?? action.planned_phase;
                   return (
                     <div
                       key={action.id}
@@ -290,7 +277,7 @@ export function DashboardPage() {
                             <Icon className="h-4 w-4" aria-hidden="true" />
                           </div>
                           <Badge variant={action.available ? 'success' : 'neutral'}>
-                            {action.available ? 'Ready' : plannedPhase}
+                            {action.available ? 'Ready' : 'Unavailable'}
                           </Badge>
                         </div>
                         <h3 className="mt-3 text-sm font-semibold text-slate-900">
@@ -313,9 +300,8 @@ export function DashboardPage() {
                             size="sm"
                             className="w-full"
                             disabled
-                            title={`${action.label} will be enabled in ${plannedPhase}`}
                           >
-                            Not yet available
+                            Unavailable
                           </Button>
                         )}
                       </div>
@@ -361,7 +347,7 @@ export function DashboardPage() {
                     icon={BarChart3}
                     title="Sales trend data is not available yet"
                     description={
-                      normalizePhaseNote(data.sales_overview.status_note) ??
+                      data.sales_overview.status_note ||
                       'No sales records found for the selected time period.'
                     }
                   />
@@ -455,7 +441,7 @@ export function DashboardPage() {
                     icon={Receipt}
                     title="No recent invoices to display"
                     description={
-                      normalizePhaseNote(data.recent_sales.status_note) ??
+                      data.recent_sales.status_note ||
                       'Completed invoices will appear here automatically.'
                     }
                   />

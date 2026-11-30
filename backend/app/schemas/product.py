@@ -161,3 +161,32 @@ class ProductListResponse(BaseModel):
     page_size: int
     total_pages: int
     summary: ProductSummary
+
+
+class ProductPurchaseLinkRead(BaseModel):
+    purchase_id: int
+    purchase_number: str
+    supplier_name: str
+    purchase_date: str
+    status: str
+    ordered_quantity: Decimal
+    received_quantity: Decimal
+    unit_cost: Decimal
+    line_total: Decimal
+
+
+class ProductInvoiceLinkRead(BaseModel):
+    invoice_id: int
+    invoice_number: str
+    customer_name: str
+    created_at: datetime
+    payment_status: str
+    quantity: Decimal
+    unit_price: Decimal
+    line_total: Decimal
+
+
+class ProductTransactionsResponse(BaseModel):
+    product_id: int
+    purchases: list[ProductPurchaseLinkRead]
+    invoices: list[ProductInvoiceLinkRead]

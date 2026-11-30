@@ -313,8 +313,8 @@ export function InventoryOverviewPage() {
       <div className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600">
         <Info className="h-4 w-4 shrink-0 text-indigo-600 mt-0.5" aria-hidden="true" />
         <span>
-          Stock quantities are read-only here. Stock changes will be recorded through Stock
-          Adjustments (Phase 6) and Purchase Receiving / Sales workflows (Phases 9–11).
+          Stock quantities are read-only here. Stock changes are recorded through Stock
+          Adjustments, Purchase Receiving, Billing / POS, and Sales Returns.
         </span>
       </div>
 
@@ -523,7 +523,7 @@ export function InventoryOverviewPage() {
                       <td className="px-4 py-3.5 text-xs text-slate-400">
                         {item.last_movement_at
                           ? new Date(item.last_movement_at).toLocaleDateString()
-                          : 'Phase 6'}
+                          : '—'}
                       </td>
                       <td className="px-6 py-3.5 text-right">
                         <Link to={`/products/${item.id}`}>

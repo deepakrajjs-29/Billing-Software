@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { ALL_NAV_ITEMS } from './config/navigation';
 import { AppLayout } from './layouts/AppLayout';
 import { getWorkspaceOperator, OPERATOR_CHANGED_EVENT } from './lib/workspaceSession';
 import { ActivityHistoryPage } from './pages/activity/ActivityHistoryPage';
@@ -15,7 +14,6 @@ import { InvoicesListPage } from './pages/invoices/InvoicesListPage';
 import { InventoryOverviewPage } from './pages/inventory/InventoryOverviewPage';
 import { StockAdjustmentPage } from './pages/inventory/StockAdjustmentPage';
 import { StockMovementHistoryPage } from './pages/inventory/StockMovementHistoryPage';
-import { ModulePlaceholderPage } from './pages/ModulePlaceholderPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ProductDetailsPage } from './pages/products/ProductDetailsPage';
 import { ProductFormPage } from './pages/products/ProductFormPage';
@@ -86,32 +84,6 @@ function App() {
           <Route path="/insights" element={<BusinessInsightsPage />} />
           <Route path="/activity" element={<ActivityHistoryPage />} />
           <Route path="/settings" element={<SettingsPage />} />
-          {ALL_NAV_ITEMS.filter(
-            (item) =>
-              item.path !== '/' &&
-              item.path !== '/products' &&
-              item.path !== '/inventory' &&
-              item.path !== '/stock-adjustments' &&
-              item.path !== '/stock-movements' &&
-              item.path !== '/suppliers' &&
-              item.path !== '/purchases' &&
-              item.path !== '/customers' &&
-              item.path !== '/billing' &&
-              item.path !== '/invoices' &&
-              item.path !== '/sales-returns' &&
-              item.path !== '/reports/sales' &&
-              item.path !== '/reports/inventory' &&
-              item.path !== '/reports/purchases-profit' &&
-              item.path !== '/insights' &&
-              item.path !== '/activity' &&
-              item.path !== '/settings',
-          ).map((item) => (
-            <Route
-              key={item.id}
-              path={item.path}
-              element={<ModulePlaceholderPage item={item} />}
-            />
-          ))}
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

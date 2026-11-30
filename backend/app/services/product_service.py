@@ -7,18 +7,23 @@ from sqlalchemy import asc, desc, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
+from app.models.invoice import Invoice, InvoiceItem
 from app.models.product import Category, Product
+from app.models.purchase import Purchase, PurchaseItem
 from app.services.activity_service import record_activity, snapshot_product
 from app.schemas.product import (
     CategoryCreate,
     ProductCreate,
+    ProductInvoiceLinkRead,
     ProductListResponse,
+    ProductPurchaseLinkRead,
     ProductRead,
     ProductSortBy,
     ProductStatusFilter,
     ProductStockFilter,
     ProductStockStatus,
     ProductSummary,
+    ProductTransactionsResponse,
     ProductUpdate,
     SortOrder,
 )
@@ -382,4 +387,58 @@ def list_products(
         page_size=page_size,
         total_pages=total_pages,
         summary=_get_product_summary(db),
+    )
+
+
+def get_product_transactions(
+    db: Session, product_id: int, *, limit: int = 15
+) -> ProductTransactionsResponse:
+    """Return recent purchase orders and sales invoices linked to this product."""
+    get_product_or_404(db, product_id)
+
+    po_rows = db.execute(
+        select(PurchaseItem, Purchase)
+        .join(Purchase, PurchaseItem.purchase_id == Purchase.id)
+        .where(PurchaseItem.product_id == product_id)
+        .order_by(desc(Purchase.purchase_date), desc(Purchase.id))
+        .limit(limit)
+    ).all()
+
+    inv_rows = db.execute(
+        select(InvoiceItem, Invoice)
+        .join(Invoice, InvoiceItem.invoice_id == Invoice.id)
+        .where(InvoiceItem.product_id == product_id)
+        .order_by(desc(Invoice.created_at), desc(Invoice.id))
+        .limit(limit)
+    ).all()
+
+    return ProductTransactionsResponse(
+        product_id=product_id,
+        purchases=[
+            ProductPurchaseLinkRead(
+                purchase_id=po.id,
+                purchase_number=po.purchase_number,
+                supplier_name=po.supplier_name_snapshot,
+                purchase_date=po.purchase_date.isoformat(),
+                status=po.status,
+                ordered_quantity=pi.ordered_quantity,
+                received_quantity=pi.received_quantity,
+                unit_cost=pi.unit_cost,
+                line_total=pi.line_total,
+            )
+            for pi, po in po_rows
+        ],
+        invoices=[
+            ProductInvoiceLinkRead(
+                invoice_id=inv.id,
+                invoice_number=inv.invoice_number,
+                customer_name=inv.customer_name_snapshot,
+                created_at=inv.created_at,
+                payment_status=inv.payment_status,
+                quantity=ii.quantity,
+                unit_price=ii.unit_price,
+                line_total=ii.line_total,
+            )
+            for ii, inv in inv_rows
+        ],
     )

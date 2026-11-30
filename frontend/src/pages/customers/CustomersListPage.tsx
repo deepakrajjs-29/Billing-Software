@@ -310,7 +310,7 @@ export function CustomersListPage() {
                         {customer.email ?? <span className="text-slate-400">—</span>}
                       </td>
                       <td className="px-4 py-3.5 text-xs text-slate-400">
-                        {customer.total_invoices !== null ? customer.total_invoices : 'Phase 11–12'}
+                        {customer.total_invoices !== null ? customer.total_invoices : '0'}
                       </td>
                       <td className="px-4 py-3.5">
                         {customer.is_archived ? (

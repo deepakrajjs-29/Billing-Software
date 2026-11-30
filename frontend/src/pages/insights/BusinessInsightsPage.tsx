@@ -348,7 +348,7 @@ export function BusinessInsightsPage() {
             <Card>
               <CardHeader
                 title="Top Profitable Products (Indicative)"
-                description="Ranked by gross profit using Phase 16 historical receipt cost methodology."
+                description="Ranked by gross profit using historical purchase receipt cost methodology."
               />
               <CardBody className="overflow-x-auto p-0">
                 {data.top_profitable_products.length === 0 ? (

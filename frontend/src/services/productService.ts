@@ -5,6 +5,7 @@ import type {
   ProductCreatePayload,
   ProductListQuery,
   ProductListResponse,
+  ProductTransactionsResponse,
   ProductUpdatePayload,
 } from '../types/product';
 
@@ -67,4 +68,13 @@ export function restoreProduct(productId: number): Promise<Product> {
   return apiRequest<Product>(`/products/${productId}/restore`, {
     method: 'POST',
   });
+}
+
+export function getProductTransactions(
+  productId: number,
+  limit = 10,
+): Promise<ProductTransactionsResponse> {
+  return apiRequest<ProductTransactionsResponse>(
+    `/products/${productId}/transactions?limit=${limit}`,
+  );
 }

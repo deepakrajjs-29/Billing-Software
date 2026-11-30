@@ -387,7 +387,7 @@ export function ProductFormPage() {
                   </span>
                   {' — '}
                   New products start with 0 stock. Stock balances are updated exclusively through
-                  documented stock adjustments and receiving workflows (Phases 6 &amp; 9).
+                  documented stock adjustments and purchase receiving workflows.
                 </div>
               </div>
             </CardBody>

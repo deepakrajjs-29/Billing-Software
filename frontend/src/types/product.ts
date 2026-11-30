@@ -78,3 +78,31 @@ export interface ProductListQuery {
   page?: number;
   page_size?: number;
 }
+
+export interface ProductPurchaseLink {
+  purchase_id: number;
+  purchase_number: string;
+  supplier_name: string;
+  purchase_date: string;
+  status: string;
+  ordered_quantity: string;
+  received_quantity: string;
+  unit_cost: string;
+  line_total: string;
+}
+
+export interface ProductInvoiceLink {
+  invoice_id: number;
+  invoice_number: string;
+  customer_name: string | null;
+  created_at: string;
+  payment_status: string;
+  quantity: string;
+  unit_price: string;
+  line_total: string;
+}
+
+export interface ProductTransactionsResponse {
+  purchases: ProductPurchaseLink[];
+  invoices: ProductInvoiceLink[];
+}
