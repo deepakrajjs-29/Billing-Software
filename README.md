@@ -1,93 +1,219 @@
-# Billingg — Inventory & Billing Software (v1)
+<div align="center">
 
-Billingg is a generic, industry-independent inventory and billing application built with **FastAPI**, **SQLAlchemy 2**, **PostgreSQL**, **Alembic**, **React 19**, **Vite**, and **Tailwind CSS**.
+<img src="./assets/hero.svg" alt="BMS - Business Management Software" width="100%" />
 
----
+<br/>
 
-## Architecture Overview
+**An open-source business management foundation for founders and developers.**<br/>
+Products, inventory, billing/POS, purchases, returns and reports in one full-stack app.<br/>
+Fork it, reshape it around your business, ship your own software.
 
-- **Backend (`backend/`):**
-  - `app/models/`: SQLAlchemy 2 ORM models (`Product`, `Category`, `StockMovement`, `Supplier`, `Purchase`, `PurchaseItem`, `PurchaseReceipt`, `PurchaseReceiptItem`, `Customer`, `Invoice`, `InvoiceItem`, `Payment`, `SalesReturn`, `SalesReturnItem`, `RefundRecord`, `ActivityLog`, `AppSettings`).
-  - `app/services/`: Transactional business logic with `Decimal` arithmetic, row-level locking (`SELECT ... FOR UPDATE`), idempotency keys, and append-only `stock_movements` & `activity_logs`.
-  - `app/api/routes/`: Versionless `/api/...` REST endpoints documented at `/api/docs`.
-  - `alembic/`: Sequential PostgreSQL schema migrations.
-- **Frontend (`frontend/`):**
-  - `src/pages/`: Dashboard, Products, Inventory Overview, Stock Adjustments, Stock Movement History, Suppliers, Purchases, Customers, Billing/POS, Invoice History, Sales Returns, Sales Reports, Inventory Reports, Purchase & Profit Reports, Business Insights, Activity History, and Settings.
+<br/>
 
----
+<a href="https://billingg-web.onrender.com"><img src="https://img.shields.io/badge/▶_Live_Demo-6366F1?style=for-the-badge" alt="Live Demo" /></a>
+<a href="https://billingg-api.onrender.com/api/docs"><img src="https://img.shields.io/badge/API_Docs-0EA5E9?style=for-the-badge" alt="API Docs" /></a>
+<a href="https://github.com/deepakrajjs-29/Billing-Software"><img src="https://img.shields.io/github/stars/deepakrajjs-29/Billing-Software?style=for-the-badge&logo=github&label=Star&color=F59E0B" alt="Stars" /></a>
+<a href="https://github.com/deepakrajjs-29/Billing-Software/fork"><img src="https://img.shields.io/github/forks/deepakrajjs-29/Billing-Software?style=for-the-badge&logo=github&label=Fork&color=10B981" alt="Forks" /></a>
 
-## Local Setup
+</div>
 
-### Prerequisites
-- Python 3.12+ (tested on Python 3.14)
-- Node.js 20+ & npm
-- PostgreSQL 15+
+<img src="./assets/divider.svg" width="100%" alt="" />
 
-### 1. PostgreSQL Setup
-Create the development database (`billingg`) and an isolated test database (`billingg_test`):
+## 🎯 Who is this for?
+
+| 🏪 Business owners | 🚀 Startup founders | 💻 Developers |
+| :--- | :--- | :--- |
+| Explore a ready starting point for products, stock, billing and day-to-day operations. | Skip the blank page. Use BMS as the base for your own business software and customise from there. | Fork it, read a clean React + FastAPI + PostgreSQL codebase, add features and contribute. |
+
+> [!NOTE]
+> BMS is a customisable open-source foundation, not a one-size-fits-all commercial product. Adapt it to your own requirements.
+
+<img src="./assets/divider.svg" width="100%" alt="" />
+
+## 🎬 See it in action
+
+<div align="center">
+  <a href="https://billingg-web.onrender.com">
+    <img src="./assets/pos-demo.svg" alt="Animated illustration of the BMS billing flow" width="100%" />
+  </a>
+  <br/>
+  <sub>Add items, watch the total update, take payment. <a href="https://billingg-web.onrender.com"><b>Try the real thing →</b></a></sub>
+</div>
+
+<!--
+  TIP: replace or add real screenshots / a screen-recording GIF here.
+  <img src="./docs/dashboard.png" width="49%" /> <img src="./docs/billing.png" width="49%" />
+-->
+
+<img src="./assets/divider.svg" width="100%" alt="" />
+
+## ✨ Everything in one place
+
+<div align="center">
+  <img src="./assets/features.svg" alt="BMS modules: Dashboard, Products, Inventory, Billing/POS, Sales Returns, Purchases, Contacts, Reports, Insights, Settings" width="100%" />
+</div>
+
+<img src="./assets/divider.svg" width="100%" alt="" />
+
+## 🏗️ Built with a modern stack
+
+<div align="center">
+  <img src="./assets/stack.svg" alt="React 19, TypeScript, Vite, Tailwind CSS, React Router, FastAPI, SQLAlchemy 2, Alembic, PostgreSQL, Playwright, Pytest" width="100%" />
+  <br/><br/>
+  <img src="./assets/flow.svg" alt="Architecture: React to FastAPI over REST, FastAPI to PostgreSQL, Alembic migrations" width="100%" />
+</div>
+
+<details>
+<summary><b>📁 Project structure</b></summary>
+
+```text
+BMS
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   └── ...
+│   └── package.json
+├── backend/
+│   ├── app/
+│   │   ├── api/routes/
+│   │   ├── models/
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   └── ...
+│   ├── alembic/
+│   ├── tests/
+│   └── requirements.txt
+├── DEPLOYMENT.md
+├── render.yaml
+└── README.md
+```
+
+</details>
+
+<img src="./assets/divider.svg" width="100%" alt="" />
+
+## ⚡ Quick start
+
+**Needs:** Python 3.12+ · Node.js 20+ · npm · PostgreSQL 15+
+
+```bash
+# 1. Clone
+git clone https://github.com/deepakrajjs-29/Billing-Software.git
+cd Billing-Software
+```
+
 ```sql
+-- 2. Create the databases
 CREATE DATABASE billingg;
 CREATE DATABASE billingg_test;
 ```
 
-### 2. Backend Installation & Migrations
-```powershell
+```bash
+# 3. Backend
 cd backend
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+source .venv/bin/activate          # Windows PowerShell: .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-Copy-Item .env.example .env
-# Edit backend\.env with your PostgreSQL credentials
-.\.venv\Scripts\alembic.exe upgrade head
+cp .env.example .env               # then set your PostgreSQL details
+alembic upgrade head
+uvicorn app.main:app --reload --port 8000
 ```
 
-### 3. Frontend Installation
-```powershell
+```bash
+# 4. Frontend (new terminal)
 cd frontend
 npm install
-Copy-Item .env.example .env
-```
-
----
-
-## Running Locally
-
-### Start Backend API
-```powershell
-cd backend
-.\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
-```
-API docs: `http://localhost:8000/api/docs`
-
-### Start Frontend Dev Server
-```powershell
-cd frontend
+cp .env.example .env               # then set the backend API URL
 npm run dev -- --port 5173
 ```
-App URL: `http://localhost:5173`
 
----
+| Service | URL |
+| :--- | :--- |
+| 🖥️ App | http://localhost:5173 |
+| ⚙️ API | http://localhost:8000 |
+| 📘 API docs | http://localhost:8000/api/docs |
 
-## Testing
+<details>
+<summary><b>🧪 Run the tests</b></summary>
 
-Backend tests run strictly against the isolated `billingg_test` database (configured in `backend/tests/conftest.py` with safety guards to prevent running against `billingg`).
+```bash
+# Backend (uses the isolated billingg_test database)
+cd backend && pytest -v
 
-```powershell
-# Backend test suite
-cd backend
-.\.venv\Scripts\pytest.exe -v
-
-# Frontend lint & production build
-cd frontend
-npm run lint
-npm run build
+# Frontend checks
+cd frontend && npm run lint && npm run build
 ```
 
----
+> [!WARNING]
+> Never point the test suite at your development or production database.
 
-## Known & Security Limitations (v1)
+</details>
 
-1. **No Authentication or RBAC:** Billingg v1 does not include user login, passwords, sessions, or role-based access control. Workspace operator names (`created_by`, `performed_by`, `default_operator_name`) are unverified display labels, not authenticated identities. **Do not expose Billingg directly to the public internet without placing it behind an authenticated reverse proxy, VPN, or private network.**
-2. **Fixed Currency (INR / ₹):** Currency is fixed to `INR` (`₹`, `en-IN`) across Billingg v1 to ensure consistent formatting across all modules.
-3. **Indicative Costing:** Profit reports and Business Insights use historical weighted-average `PurchaseReceiptItem` cost (falling back to `Product.purchase_price` when no prior receipt exists). This is a management estimate, not audited FIFO/LIFO accounting profit.
-4. **Electronic Payment Verification:** `UPI`, `Card`, and `Bank Transfer` payments are recorded with `is_verified = false` because no live payment gateway is integrated.
+<img src="./assets/divider.svg" width="100%" alt="" />
+
+## 🔐 Security & important limitations
+
+> [!CAUTION]
+> Please read this before using or deploying BMS.
+
+| Area | Current status |
+| :--- | :--- |
+| 🔑 Authentication | No user authentication, password management, sessions or role-based access control. |
+| 🏷️ Operator names | Display labels only, not verified identities. |
+| 🌐 Public deployment | Do **not** expose it for real business operations without adding authentication and access control. |
+| 💱 Currency | INR (₹) formatting. |
+| 📉 Profit reports | Management estimates from historical weighted-average purchase costs (fallback: product purchase price). Not audited FIFO/LIFO accounting. |
+| 💳 Payments | UPI, card and bank-transfer entries are recorded without live gateway verification. |
+
+Use demo data on the public live demo. Do not enter confidential or real customer or business information.
+
+<img src="./assets/divider.svg" width="100%" alt="" />
+
+## 🤝 Contribute
+
+BMS is shared so people can learn from it, adapt it and improve it. Bug reports, feature ideas, UI polish, new workflows, tests and docs are all welcome.
+
+```bash
+git checkout -b feature/your-feature-name
+git add .
+git commit -m "Add: your feature description"
+git push origin feature/your-feature-name
+```
+
+**Fork → branch → change → test locally → open a pull request with a clear description.**
+
+## 💭 Why I built BMS
+
+I wanted real-world experience building a complete full-stack application: frontend and backend architecture, REST APIs, relational database design, transactional inventory and billing logic, migrations, testing, debugging and deployment. This project took me from theory to shipping, and now I'm sharing it so others can explore, learn, customise and contribute.
+
+<img src="./assets/divider.svg" width="100%" alt="" />
+
+## 🔗 Links
+
+[**GitHub**](https://github.com/deepakrajjs-29/Billing-Software) · [**Live app**](https://billingg-web.onrender.com) · [**Backend API**](https://billingg-api.onrender.com) · [**API docs**](https://billingg-api.onrender.com/api/docs)
+
+## 📄 License
+
+A license file has not yet been specified in this repository. Please check the repository for its license before redistributing or using the project in ways that require explicit licensing permission.
+
+<div align="center">
+
+<br/>
+
+## ⭐ If BMS helps you, star it
+
+A star helps other founders and developers find the project.
+
+<a href="https://star-history.com/#deepakrajjs-29/Billing-Software&Date">
+  <img src="https://api.star-history.com/svg?repos=deepakrajjs-29/Billing-Software&type=Date&theme=dark" alt="Star history" width="600" />
+</a>
+
+<br/><br/>
+
+**Built to learn. Open to everyone. Shared to contribute.** 🚀
+
+<img src="./assets/divider.svg" width="100%" alt="" />
+
+</div>
