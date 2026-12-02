@@ -184,6 +184,16 @@ git push origin feature/your-feature-name
 
 **Fork → branch → change → test locally → open a pull request with a clear description.**
 
+### 👥 Contributors
+
+| Contributor | Role | GitHub | Contact |
+| :--- | :--- | :--- | :--- |
+| **Deepak Raj J.S** | Creator & Lead Maintainer | [@deepakrajjs-29](https://github.com/deepakrajjs-29) | [deepakrajjs2909@gmail.com](mailto:deepakrajjs2909@gmail.com) |
+
+<a href="https://github.com/deepakrajjs-29/Billing-Software/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=deepakrajjs-29/Billing-Software" alt="Contributors" />
+</a>
+
 ## 💭 Why I built BMS
 
 I wanted real-world experience building a complete full-stack application: frontend and backend architecture, REST APIs, relational database design, transactional inventory and billing logic, migrations, testing, debugging and deployment. This project took me from theory to shipping, and now I'm sharing it so others can explore, learn, customise and contribute.
