@@ -128,13 +128,6 @@ npm install
 cp .env.example .env               # then set the backend API URL
 npm run dev -- --port 5173
 ```
-
-| Service | URL |
-| :--- | :--- |
-| 🖥️ App | http://localhost:5173 |
-| ⚙️ API | http://localhost:8000 |
-| 📘 API docs | http://localhost:8000/api/docs |
-
 <details>
 <summary><b>🧪 Run the tests</b></summary>
 
